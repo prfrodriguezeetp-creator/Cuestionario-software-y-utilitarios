@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Cuestionario: Software de Sistema y Utilitarios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1120 0%, #111827 100%);
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 1rem;
+            color: #eef2ff;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(20, 28, 45, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(59, 130, 246, 0.3);
+            padding: 1.5rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #2a3b66;
+            padding-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #b0d4ff, #4f9eff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #99a7c9;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        .instructions {
+            background: #0f172ed9;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #3b82f6;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .score-bar {
+            background: #030717;
+            border-radius: 2rem;
+            padding: 0.6rem 1rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 1px solid #2e4a7a;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-card {
+            background: #11182dd9;
+            border-radius: 1.2rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.2rem;
+            transition: all 0.2s ease;
+            border: 1px solid #2a3860;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            color: #eef3ff;
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #2a3e6b;
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 0.7rem;
+            border-radius: 1rem;
+            transition: background 0.15s;
+            background: #0b1125;
+            border: 1px solid #2a345b;
+        }
+
+        .option:hover {
+            background: #1a2442;
+            border-color: #5a7dcf;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.1rem;
+            height: 1.1rem;
+            border: 2px solid #6c80b0;
+            border-radius: 50%;
+            margin-top: 0.1rem;
+            cursor: pointer;
+            background: #0f1428;
+            transition: 0.1s;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:checked {
+            background-color: #2c7be5;
+            border-color: #2c7be5;
+            box-shadow: inset 0 0 0 3px #0f1428;
+        }
+
+        .option label {
+            flex: 1;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            cursor: pointer;
+            color: #dfe7ff;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .feedback {
+            margin-top: 0.8rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 0.8rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            background: #0a1122aa;
+            border-left: 4px solid;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .feedback.correct {
+            border-left-color: #22c55e;
+            background: #0a2a1e40;
+        }
+
+        .feedback.incorrect {
+            border-left-color: #ef4444;
+            background: #2a1a1e40;
+        }
+
+        .feedback-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .feedback span:last-child {
+            flex: 1;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .btn {
+            border: none;
+            background: #2f3b60;
+            color: white;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #2c5cf0;
+        }
+
+        .btn-primary:hover {
+            background: #1f47c0;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: #2f3b60;
+        }
+
+        .btn-secondary:hover {
+            background: #3e4c78;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1rem;
+            color: #6e7b9e;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 0.5rem;
+            }
+            .quiz-container {
+                padding: 1rem;
+                border-radius: 1.5rem;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .question-card {
+                padding: 0.8rem 1rem;
+            }
+            .option {
+                padding: 0.4rem 0.6rem;
+            }
+            .option label {
+                font-size: 0.85rem;
+            }
+            .feedback {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.7rem;
+            }
+            .score-bar {
+                font-size: 0.9rem;
+                padding: 0.5rem;
+            }
+            .btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .option label {
+                font-size: 0.8rem;
+            }
+            .question-text {
+                font-size: 0.9rem;
+            }
+            .instructions {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div class="header">
+        <h1>💿 Software de Sistema y Utilitarios</h1>
+        <div class="sub">Cuestionario interactivo · Programas utilitarios, cargadores, administrador de tareas y más</div>
+    </div>
+    <div class="instructions">
+        📘 <strong>Instrucciones:</strong> Selecciona la opción correcta para cada pregunta. Al elegir una respuesta, recibirás retroalimentación inmediata (✅ correcta / ❌ incorrecta) con su fundamentación. El contador de aciertos se actualiza automáticamente. Puedes reiniciar el cuestionario cuando lo desees. Al final, usa el botón <strong>"📊 Ver total de aciertos"</strong> para conocer tu puntuación final.
+    </div>
+
+    <div class="score-bar" id="scoreDisplay">🎯 Aciertos: 0 / 20</div>
+
+    <div id="quizContainer"></div>
+
+    <div class="button-group">
+        <button id="resetBtn" class="btn btn-secondary">⟳ Reiniciar cuestionario</button>
+        <button id="finalScoreBtn" class="btn btn-success">📊 Ver total de aciertos</button>
+    </div>
+
+    <footer>📌 Basado en fuentes de software de sistema, programas utilitarios, cargadores y administración de tareas.</footer>
+</div>
+
+<script>
+    // Preguntas, opciones, respuesta correcta y explicación (fundamentación)
+    const questions = [
+        {
+            text: "¿Cuál es la función principal del software de sistema?",
+            options: [
+                { value: "a", text: "Realizar tareas específicas para el usuario final, como escribir textos." },
+                { value: "b", text: "Controlar y gestionar el hardware, proporcionando una plataforma para otros programas." },
+                { value: "c", text: "Crear, probar y mantener exclusivamente otros programas de aplicación." }
+            ],
+            correct: "b",
+            explanation: "La opción B es correcta porque el software de sistema es la base que le dice al hardware qué hacer y monta el escenario para las aplicaciones. La A describe al software de aplicación y la C al de programación."
+        },
+        {
+            text: "¿Cómo se define a los 'programas utilitarios' en las fuentes?",
+            options: [
+                { value: "a", text: "Como programas que el usuario utiliza directamente para el ocio, como los juegos." },
+                { value: "b", text: "Como el equipo de mantenimiento invisible que mantiene, optimiza y protege el sistema." },
+                { value: "c", text: "Como componentes físicos del ordenador (hardware) encargados de la limpieza." }
+            ],
+            correct: "b",
+            explanation: "La B es correcta; se les describe como especialistas que aseguran que todo corra rápido, eficiente y seguro tras bambalinas. La A es incorrecta porque los juegos son software de aplicación, y la C es errónea porque los utilitarios son software, no hardware."
+        },
+        {
+            text: "¿Cuál es el objetivo principal del desfragmentador de disco?",
+            options: [
+                { value: "a", text: "Eliminar definitivamente los virus que se han colado en el sistema." },
+                { value: "b", text: "Reordenar los archivos para que ocupen espacios contiguos y aumentar la velocidad de acceso." },
+                { value: "c", text: "Limpiar el registro de Windows y los archivos temporales de internet." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta; su función es re-coordinar los archivos para que el acceso sea mucho más rápido. La A corresponde al antivirus y la C es una función más propia de herramientas como CCleaner."
+        },
+        {
+            text: "Según la analogía del 'bibliotecario', ¿qué hace el desfragmentador cuando un archivo está 'fragmentado'?",
+            options: [
+                { value: "a", text: "Borra las partes del archivo que están duplicadas para ganar espacio." },
+                { value: "b", text: "Junta los pedacitos de un mismo archivo que están regados por el disco duro." },
+                { value: "c", text: "Crea una copia de seguridad del archivo en una carpeta nueva." }
+            ],
+            correct: "b",
+            explanation: "La B es correcta porque la fragmentación significa que los pedazos de un archivo están dispersos, y el desfragmentador los une para que la computadora no tarde tanto en encontrarlos. Las opciones A y C no corresponden a la función de desfragmentación descrita."
+        },
+        {
+            text: "¿Qué tarea realiza específicamente un software antivirus como AVG o Windows Defender?",
+            options: [
+                { value: "a", text: "Analizar el uso de la CPU y cerrar programas que no responden." },
+                { value: "b", text: "Detectar, eliminar y bloquear programas maliciosos o malware en tiempo real." },
+                { value: "c", text: "Reservar espacio en la memoria RAM para que las aplicaciones se ejecuten." }
+            ],
+            correct: "b",
+            explanation: "La B es correcta ya que su misión es patrullar y proteger las puertas de entrada contra amenazas. La A es función del administrador de tareas y la C es tarea del cargador de programas."
+        },
+        {
+            text: "¿Para qué sirve la aplicación CCleaner según los materiales?",
+            options: [
+                { value: "a", text: "Para realizar una limpieza a fondo del PC, ganar espacio y evitar que se ralentice." },
+                { value: "b", text: "Para compilar código de programación en lenguajes como Python o C++." },
+                { value: "c", text: "Para conectar el ratón y el teclado con el sistema operativo." }
+            ],
+            correct: "a",
+            explanation: "La A es la correcta; es una herramienta de puesta a punto del sistema para ganar espacio en el disco duro. La B es software de programación y la C son controladores (drivers), que son otro tipo de software de sistema."
+        },
+        {
+            text: "¿Qué función cumple el Administrador de Tareas en situaciones críticas?",
+            options: [
+                { value: "a", text: "Desfragmentar el disco duro cuando el sistema se siente lento." },
+                { value: "b", text: "Permitir forzar el cierre de programas que se quedan congelados o no responden." },
+                { value: "c", text: "Instalar automáticamente las actualizaciones de seguridad del antivirus." }
+            ],
+            correct: "b",
+            explanation: "La B es correcta; es el 'jefe de operaciones' que permite cerrar los programas que se portan mal. La A es del desfragmentador y la C es una característica automatizada del software antivirus."
+        },
+        {
+            text: "¿Cuál es la combinación de teclas para abrir el Administrador de Tareas en Windows?",
+            options: [
+                { value: "a", text: "Alt + F4" },
+                { value: "b", text: "Ctrl + Alt + Supr" },
+                { value: "c", text: "Ctrl + Shift + Esc" }
+            ],
+            correct: "c",
+            explanation: "La C es la correcta según el 'reto' propuesto en las fuentes para curiosear la lista de procesos. La A suele cerrar ventanas y la B abre un menú de seguridad general en Windows (aunque permite llegar al administrador, no es la ruta directa citada)."
+        },
+        {
+            text: "En la analogía del 'Portero y el Paquete', ¿quién representa al cargador de programas?",
+            options: [
+                { value: "a", text: "El paquete sellado que llega al edificio." },
+                { value: "b", text: "El portero que recibe, verifica y lleva el paquete al apartamento." },
+                { value: "c", text: "El dueño del edificio que solo observa desde lejos." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta; el cargador es como un portero que prepara todo para que el programa pueda abrirse y funcionar en la RAM. El paquete representa al programa guardado en el disco duro."
+        },
+        {
+            text: "¿Cuál es el primer paso que realiza el cargador de programas?",
+            options: [
+                { value: "a", text: "Reservar un lugar en la memoria RAM." },
+                { value: "b", text: "Localizar el archivo en el disco duro y verificar sus permisos." },
+                { value: "c", text: "Entregarle las llaves al programa para que empiece a correr." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta; el primer paso es encontrar el paquete (programa) en el almacenamiento. La A es el paso 2 y la C es el paso final (paso 5)."
+        },
+        {
+            text: "¿Qué sucede durante el paso de 'Reserva de memoria' en la carga de un programa?",
+            options: [
+                { value: "a", text: "El sistema borra archivos temporales para hacer espacio." },
+                { value: "b", text: "El cargador solicita al sistema operativo espacio en la RAM para el código y los datos." },
+                { value: "c", text: "Se aumenta físicamente la capacidad del disco duro." }
+            ],
+            correct: "b",
+            explanation: "La B es correcta; se prepara el 'departamento' (espacio en RAM) antes de mover el contenido. La A es una función utilitaria de limpieza y la C es imposible mediante software."
+        },
+        {
+            text: "¿Qué son los 'enlaces dinámicos' en el proceso de carga?",
+            options: [
+                { value: "a", text: "Conexiones inalámbricas a internet que el programa necesita para bajar virus." },
+                { value: "b", text: "La conexión del programa con bibliotecas compartidas y dependencias necesarias." },
+                { value: "c", text: "Accesos directos que el usuario crea en el escritorio." }
+            ],
+            correct: "b",
+            explanation: "La B es correcta; es el cuarto paso donde el programa se conecta con las herramientas que necesita para funcionar. Las opciones A y C no tienen relación con el proceso técnico de carga descrito."
+        },
+        {
+            text: "¿Cuál es una diferencia clave entre el software de sistema y el de aplicación?",
+            options: [
+                { value: "a", text: "El de sistema interactúa constantemente con el usuario, el de aplicación no." },
+                { value: "b", text: "El de sistema trabaja en segundo plano; el de aplicación tiene interacción directa." },
+                { value: "c", text: "El de sistema es opcional, mientras que el de aplicación es obligatorio para que la PC prenda." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta según la tabla comparativa; el software de sistema es la base independiente y el de aplicación depende de él para funcionar. La A dice lo contrario a la realidad y la C es incorrecta porque sin software de sistema la PC no funcionaría."
+        },
+        {
+            text: "¿Cuál de los siguientes es un ejemplo de software de programación?",
+            options: [
+                { value: "a", text: "Google Chrome y Microsoft Word." },
+                { value: "b", text: "Windows 11 y macOS." },
+                { value: "c", text: "Compiladores, editores de código y entornos de desarrollo (IDE)." }
+            ],
+            correct: "c",
+            explanation: "La C es la correcta; son herramientas para que los desarrolladores creen otros programas. La A son aplicaciones y la B son sistemas operativos (software de sistema)."
+        },
+        {
+            text: "¿Qué sucede si una computadora no cuenta con programas utilitarios?",
+            options: [
+                { value: "a", text: "Se vuelve más rápida porque tiene menos programas instalados." },
+                { value: "b", text: "Se vuelve lenta, insegura y propenso a errores frecuentes." },
+                { value: "c", text: "No pasa nada, ya que el hardware se mantiene solo." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta; sin mantenimiento (limpieza, antivirus, optimización), el ordenador pierde salud y eficiencia. La A y la C ignoran la necesidad de mantenimiento descrita en las fuentes."
+        },
+        {
+            text: "¿Qué aspecto del sistema monitoriza el Administrador de Tareas en tiempo real?",
+            options: [
+                { value: "a", text: "El historial de navegación de todos los usuarios de la red." },
+                { value: "b", text: "El uso de CPU, memoria RAM, disco y red por cada proceso." },
+                { value: "c", text: "La temperatura física de la habitación donde está la PC." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta; ofrece una vista panorámica del consumo de recursos en el instante preciso. La A y la C no se mencionan como funciones de esta herramienta."
+        },
+        {
+            text: "Según las fuentes, ¿qué empresa es la propietaria actual de AVG Antivirus?",
+            options: [
+                { value: "a", text: "Microsoft." },
+                { value: "b", text: "Avast." },
+                { value: "c", text: "Google." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta; el texto indica que actualmente AVG es propiedad de Avast. La A y la C son incorrectas según el material adjunto."
+        },
+        {
+            text: "¿Por qué se dice que el desfragmentador es 'menos necesario en SSD'?",
+            options: [
+                { value: "a", text: "Porque los SSD borran los archivos automáticamente cada noche." },
+                { value: "b", text: "Porque su estructura física maneja los datos de forma distinta a los discos tradicionales (HDD)." },
+                { value: "c", text: "Porque los SSD no pueden almacenar archivos de gran tamaño." }
+            ],
+            correct: "b",
+            explanation: "La B es correcta; el material especifica que es especialmente útil en discos tradicionales (HDD) y menos necesario en SSD. Las opciones A y C son falsas."
+        },
+        {
+            text: "¿Cuál es el propósito de la pestaña 'Procesos' en el Administrador de Tareas?",
+            options: [
+                { value: "a", text: "Cambiar el fondo de pantalla del escritorio." },
+                { value: "b", text: "Identificar qué programas están consumiendo más recursos y buscar nombres desconocidos en internet." },
+                { value: "c", text: "Escribir código en lenguaje Python para crear aplicaciones." }
+            ],
+            correct: "b",
+            explanation: "La B es la correcta; es la actividad práctica sugerida para entender qué pasa 'bajo el capó' del sistema. La A es personalización del SO y la C es tarea de software de programación."
+        },
+        {
+            text: "¿Qué se recomienda hacer si aparece un proceso con un nombre raro en el sistema?",
+            options: [
+                { value: "a", text: "Apagar la computadora inmediatamente y no volver a prenderla." },
+                { value: "b", text: "Ignorarlo, ya que el sistema operativo lo borrará solo si es malo." },
+                { value: "c", text: "Investigar su función en internet para ver si es una amenaza o un proceso vital." }
+            ],
+            correct: "c",
+            explanation: "La C es la correcta; se fomenta el pensamiento crítico y la autonomía investigando procesos desconocidos. Las opciones A y B no son soluciones pedagógicas ni técnicas recomendadas."
+        }
+    ];
+
+    let userSelections = new Array(20).fill(null);
+    let correctCount = 0;
+
+    function updateScore() {
+        document.getElementById('scoreDisplay').innerHTML = `🎯 Aciertos: ${correctCount} / 20`;
+    }
+
+    function recalcScore() {
+        let count = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (userSelections[i] === questions[i].correct) count++;
+        }
+        correctCount = count;
+        updateScore();
+    }
+
+    function showFeedback(index, selectedValue, feedbackDiv) {
+        const q = questions[index];
+        const isCorrect = (selectedValue === q.correct);
+        feedbackDiv.innerHTML = '';
+        feedbackDiv.classList.remove('correct', 'incorrect');
+
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'feedback-icon';
+        const messageSpan = document.createElement('span');
+        messageSpan.style.flex = '1';
+
+        if (isCorrect) {
+            feedbackDiv.classList.add('correct');
+            iconSpan.textContent = '✅';
+            messageSpan.innerHTML = `<strong>¡Correcto!</strong> ${q.explanation}`;
+        } else {
+            feedbackDiv.classList.add('incorrect');
+            iconSpan.textContent = '❌';
+            const correctOption = q.options.find(opt => opt.value === q.correct);
+            const correctText = correctOption ? correctOption.text : q.correct;
+            messageSpan.innerHTML = `<strong>Incorrecto.</strong> La respuesta correcta es: "${correctText}".<br>${q.explanation}`;
+        }
+        feedbackDiv.appendChild(iconSpan);
+        feedbackDiv.appendChild(messageSpan);
+    }
+
+    function createQuestionCard(index, q) {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `qcard-${index}`;
+
+        const qNumSpan = document.createElement('span');
+        qNumSpan.className = 'q-num';
+        qNumSpan.textContent = `Pregunta ${index+1}`;
+        const questionTextDiv = document.createElement('div');
+        questionTextDiv.className = 'question-text';
+        questionTextDiv.appendChild(qNumSpan);
+        questionTextDiv.appendChild(document.createTextNode(` ${q.text}`));
+        card.appendChild(questionTextDiv);
+
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+
+        q.options.forEach(opt => {
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'option';
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `q${index}`;
+            radio.value = opt.value;
+            radio.id = `q${index}_${opt.value}`;
+
+            const label = document.createElement('label');
+            label.htmlFor = radio.id;
+            label.textContent = opt.text;
+
+            optionDiv.appendChild(radio);
+            optionDiv.appendChild(label);
+            optionsDiv.appendChild(optionDiv);
+
+            radio.addEventListener('change', (e) => {
+                userSelections[index] = e.target.value;
+                recalcScore();
+                const feedbackDiv = document.getElementById(`feedback-${index}`);
+                showFeedback(index, e.target.value, feedbackDiv);
+            });
+
+            if (userSelections[index] === opt.value) {
+                radio.checked = true;
+            }
+        });
+
+        card.appendChild(optionsDiv);
+
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'feedback';
+        feedbackDiv.id = `feedback-${index}`;
+        card.appendChild(feedbackDiv);
+
+        if (userSelections[index] !== null) {
+            showFeedback(index, userSelections[index], feedbackDiv);
+        }
+
+        return card;
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = '';
+        questions.forEach((q, idx) => {
+            container.appendChild(createQuestionCard(idx, q));
+        });
+    }
+
+    function resetQuiz() {
+        userSelections = new Array(20).fill(null);
+        correctCount = 0;
+        updateScore();
+        renderQuiz();
+    }
+
+    function showFinalScore() {
+        alert(`📊 Resultado final:\nAciertos: ${correctCount} de 20\nPorcentaje: ${Math.round((correctCount/20)*100)}%\n\nRevisa las respuestas incorrectas para mejorar.`);
+    }
+
+    renderQuiz();
+    updateScore();
+
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+    document.getElementById('finalScoreBtn').addEventListener('click', showFinalScore);
+</script>
+</body>
+</html>
